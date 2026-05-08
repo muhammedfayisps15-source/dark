@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARK — Wear the Power of Darkness</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --charcoal: #111111;
+    --dark-grey: #1a1a1a;
+    --mid-grey: #2a2a2a;
+    --silver: #c8c8c8;
+    --silver-dim: #888;
+    --crimson: #8b0000;
+    --crimson-bright: #cc0000;
+    --red-neon: #ff2244;
+    --blue-neon: #004fff;
+    --purple-neon: #7b00ff;
+    --white: #f5f5f5;
+    --gold: #c9a84c;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--red-neon);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-follower {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,34,68,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* Loading Screen */
+  #loader {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    animation: loaderOut 0.6s ease 2.8s forwards;
+  }
+  .loader-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    letter-spacing: 0.4em;
+    background: linear-gradient(135deg, #fff 0%, #888 50%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: loaderPulse 1.4s ease infinite alternate;
+  }
+  .loader-bar {
+    width: 200px; height: 1px;
+    background: var(--mid-grey);
+    margin-top: 2rem; overflow: hidden;
+  }
+  .loader-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--red-neon), var(--purple-neon));
+    animation: loaderProgress 2.4s ease forwards;
+  }
+  @keyframes loaderPulse { from { opacity: 0.4; } to { opacity: 1; } }
+  @keyframes loaderProgress { to { width: 100%; } }
+  @keyframes loaderOut { to { opacity: 0; visibility: hidden; } }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: var(--transition);
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0.9rem 4rem;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    color: var(--white);
+    text-decoration: none;
+    position: relative;
+  }
+  .nav-logo::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0; right: 0; height: 1px;
+    background: var(--red-neon);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .nav-logo:hover::after { transform: scaleX(1); }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none; align-items: center;
+  }
+  .nav-links a {
+    color: var(--silver-dim);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--red-neon);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-icons {
+    display: flex; gap: 1.2rem; align-items: center;
+  }
+  .nav-icon {
+    color: var(--silver-dim);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-icon:hover { color: var(--red-neon); }
+  .cart-badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--red-neon);
+    color: #fff; font-size: 0.6rem;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-canvas {
+    position: absolute; inset: 0;
+    z-index: 0;
+  }
+
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(139,0,0,0.12) 0%, rgba(8,8,8,0.8) 70%);
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 8rem;
+    max-width: 700px;
+    animation: heroIn 1.2s ease 3.2s both;
+  }
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--red-neon);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--red-neon);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(5rem, 15vw, 11rem);
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    background: linear-gradient(160deg, #fff 30%, #666 80%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--silver-dim);
+    letter-spacing: 0.05em;
+    margin-bottom: 3rem;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1.2rem; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 1rem 2.5rem;
+    background: var(--crimson-bright);
+    color: #fff;
+    border: none; cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(204,0,0,0.5); }
+  .btn-primary:hover::before { opacity: 1; }
+
+  .btn-outline {
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: var(--transition);
+    display: inline-block;
+  }
+  .btn-outline:hover {
+    border-color: var(--white);
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-2px);
+  }
+
+  .hero-models {
+    position: absolute; right: 0; bottom: 0;
+    width: 50%; height: 90%;
+    z-index: 2;
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 2rem;
+  }
+
+  .hero-model-fig {
+    height: 85%;
+    flex: 1; max-width: 220px;
+    position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+
+  /* SVG fashion silhouettes */
+  .model-svg {
+    height: 100%; width: auto;
+    filter: drop-shadow(0 0 40px rgba(139,0,0,0.3));
+    animation: modelFloat 6s ease-in-out infinite alternate;
+  }
+  .model-svg:nth-child(2) { animation-delay: 1.5s; }
+  @keyframes modelFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--silver-dim); font-size: 0.65rem;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    animation: heroIn 1s ease 4s both;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--red-neon));
+    animation: scrollPulse 1.5s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--red-neon);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--red-neon);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-subtitle {
+    color: var(--silver-dim);
+    font-size: 1rem;
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  /* COLLECTIONS */
+  #collections { background: var(--charcoal); }
+
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .collection-card {
+    position: relative; overflow: hidden;
+    background: var(--dark-grey);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: var(--transition);
+    aspect-ratio: 3/4;
+    display: flex; align-items: flex-end;
+  }
+  .collection-card:hover { border-color: rgba(255,34,68,0.4); transform: translateY(-4px); }
+  .collection-card:hover .card-img-inner { transform: scale(1.06); }
+
+  .card-img-wrap { position: absolute; inset: 0; overflow: hidden; }
+  .card-img-inner {
+    width: 100%; height: 100%;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    background: var(--dark-grey);
+  }
+  .card-img-inner svg { width: 100%; height: 100%; }
+
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+  }
+  .collection-card:hover .card-overlay {
+    background: linear-gradient(to top, rgba(100,0,0,0.8) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
+  }
+
+  .card-content {
+    position: relative; z-index: 2;
+    padding: 1.5rem;
+    width: 100%;
+  }
+
+  .card-tag {
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--red-neon);
+    margin-bottom: 0.4rem;
+  }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .card-count { color: var(--silver-dim); font-size: 0.8rem; }
+
+  /* PRODUCT GRID */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .product-card {
+    background: var(--dark-grey);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .product-card:hover { border-color: rgba(255,34,68,0.3); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+
+  .product-img {
+    aspect-ratio: 3/4;
+    background: var(--mid-grey);
+    overflow: hidden;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-img svg { width: 80%; height: 80%; transition: transform 0.6s ease; }
+  .product-card:hover .product-img svg { transform: scale(1.05); }
+
+  .product-actions {
+    position: absolute; top: 1rem; right: 1rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+    opacity: 0; transform: translateX(10px);
+    transition: var(--transition);
+  }
+  .product-card:hover .product-actions { opacity: 1; transform: translateX(0); }
+
+  .action-btn {
+    width: 36px; height: 36px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem;
+    transition: var(--transition);
+  }
+  .action-btn:hover { background: var(--red-neon); border-color: var(--red-neon); }
+
+  .product-badge {
+    position: absolute; top: 1rem; left: 1rem;
+    background: var(--red-neon);
+    color: #fff; font-size: 0.6rem;
+    font-weight: 700; letter-spacing: 0.1em;
+    padding: 0.25rem 0.6rem;
+    text-transform: uppercase;
+  }
+
+  .product-info { padding: 1.2rem; }
+  .product-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .product-stars { color: var(--gold); font-size: 0.75rem; margin-bottom: 0.5rem; letter-spacing: 0.1em; }
+  .product-price-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .product-price { font-size: 1.2rem; font-weight: 700; color: var(--white); }
+  .product-price-old { font-size: 0.85rem; color: var(--silver-dim); text-decoration: line-through; }
+
+  .add-cart-btn {
+    width: 100%; padding: 0.8rem;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--silver);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+    margin-top: 0.8rem;
+  }
+  .add-cart-btn:hover { background: var(--red-neon); border-color: var(--red-neon); color: #fff; }
+
+  /* FEATURED BANNER */
+  #featured {
+    background: #000;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 4rem;
+  }
+  #featured::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(139,0,0,0.2) 0%, transparent 70%);
+  }
+  .featured-year {
+    font-size: 0.65rem; letter-spacing: 0.5em;
+    text-transform: uppercase; color: var(--red-neon);
+    margin-bottom: 1rem;
+  }
+  .featured-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+  }
+  .featured-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--silver-dim);
+    margin-bottom: 3rem;
+  }
+  .countdown { display: flex; gap: 2rem; justify-content: center; margin-bottom: 3rem; flex-wrap: wrap; }
+  .count-block { text-align: center; }
+  .count-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff, var(--silver-dim));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .count-label { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--silver-dim); margin-top: 0.3rem; }
+  .count-sep { font-size: 2rem; color: var(--crimson-bright); line-height: 1; padding-top: 0.5rem; }
+
+  /* TRENDING */
+  #trending { background: var(--black); }
+  .trending-scroll {
+    display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .trending-scroll::-webkit-scrollbar { display: none; }
+  .trending-item {
+    min-width: 220px; flex-shrink: 0;
+    background: var(--dark-grey);
+    border: 1px solid var(--glass-border);
+    overflow: hidden; transition: var(--transition);
+    cursor: pointer;
+  }
+  .trending-item:hover { border-color: rgba(255,34,68,0.4); transform: translateY(-4px); }
+  .trending-img {
+    aspect-ratio: 3/4;
+    background: var(--mid-grey);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+  }
+  .trending-info { padding: 1rem; }
+
+  /* STATS */
+  #stats {
+    background: var(--charcoal);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 4rem;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 2rem; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 700;
+    background: linear-gradient(135deg, #fff, var(--crimson-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--silver-dim); margin-top: 0.5rem; }
+
+  /* TESTIMONIALS */
+  #testimonials { background: var(--black); }
+  .testimonials-wrap {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .testimonial-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    position: relative;
+    transition: var(--transition);
+  }
+  .testimonial-card:hover { border-color: rgba(255,34,68,0.3); background: rgba(255,255,255,0.06); }
+  .testimonial-card::before {
+    content: '"';
+    position: absolute; top: 1rem; right: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; color: var(--crimson);
+    line-height: 1; opacity: 0.5;
+  }
+  .t-stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 1rem; }
+  .t-text { color: var(--silver); line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .t-author { display: flex; align-items: center; gap: 0.8rem; }
+  .t-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--mid-grey);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; color: var(--red-neon);
+    border: 1px solid rgba(255,34,68,0.3);
+  }
+  .t-name { font-weight: 600; font-size: 0.9rem; }
+  .t-loc { font-size: 0.75rem; color: var(--silver-dim); }
+
+  /* ABOUT */
+  #about {
+    background: var(--charcoal);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+    padding: 8rem 6rem;
+  }
+  .about-visual {
+    position: relative; height: 500px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-ring {
+    width: 300px; height: 300px;
+    border: 1px solid rgba(255,34,68,0.2);
+    border-radius: 50%;
+    position: absolute;
+    animation: spin 20s linear infinite;
+  }
+  .about-ring:nth-child(2) { width: 240px; height: 240px; animation-direction: reverse; animation-duration: 15s; border-color: rgba(255,255,255,0.08); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .about-logo-center {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900;
+    position: relative; z-index: 1;
+    background: linear-gradient(135deg, #fff, var(--silver-dim));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .about-text p { color: var(--silver); line-height: 1.9; margin-bottom: 1.2rem; }
+  .about-pillars {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;
+  }
+  .pillar {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 1rem;
+  }
+  .pillar-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .pillar-title { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .pillar-desc { font-size: 0.8rem; color: var(--silver-dim); }
+
+  /* GALLERY */
+  #gallery { background: var(--black); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 200px);
+    gap: 4px; margin-top: 2rem;
+  }
+  .gallery-item {
+    background: var(--dark-grey);
+    overflow: hidden; position: relative; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    transition: var(--transition);
+  }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .gallery-item:hover { opacity: 0.8; }
+  .gallery-item::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0);
+    transition: background 0.3s;
+  }
+  .gallery-item:hover::after { background: rgba(139,0,0,0.3); }
+
+  /* AI RECOMMENDATIONS */
+  #ai-rec { background: var(--charcoal); text-align: center; }
+  .ai-prompt-wrap {
+    max-width: 600px; margin: 2rem auto;
+    display: flex; gap: 1rem;
+  }
+  .ai-input {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 1rem 1.5rem;
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .ai-input:focus { border-color: rgba(255,34,68,0.5); }
+  .ai-input::placeholder { color: var(--silver-dim); }
+  .ai-result {
+    max-width: 800px; margin: 0 auto;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 2rem; text-align: left;
+    display: none;
+  }
+
+  /* FOOTER */
+  footer {
+    background: #000;
+    padding: 4rem;
+    border-top: 1px solid var(--glass-border);
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+    margin-bottom: 3rem;
+  }
+  .footer-brand-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    letter-spacing: 0.3em; margin-bottom: 1rem;
+  }
+  .footer-brand-desc { color: var(--silver-dim); font-size: 0.85rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .social-icons { display: flex; gap: 0.8rem; }
+  .social-icon {
+    width: 36px; height: 36px;
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--silver-dim); font-size: 0.85rem;
+    cursor: pointer; transition: var(--transition);
+    text-decoration: none;
+  }
+  .social-icon:hover { border-color: var(--red-neon); color: var(--red-neon); }
+  .footer-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.35em;
+    text-transform: uppercase; margin-bottom: 1.2rem;
+    color: var(--white);
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-col a { color: var(--silver-dim); text-decoration: none; font-size: 0.85rem; transition: color 0.3s; }
+  .footer-col a:hover { color: var(--white); }
+  .newsletter-form { display: flex; gap: 0; margin-top: 1rem; }
+  .newsletter-input {
+    flex: 1; background: var(--glass);
+    border: 1px solid var(--glass-border); border-right: none;
+    padding: 0.7rem 1rem; color: var(--white);
+    font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+    outline: none;
+  }
+  .newsletter-btn {
+    padding: 0.7rem 1rem; background: var(--crimson-bright);
+    border: none; color: #fff; cursor: pointer;
+    font-size: 0.8rem; letter-spacing: 0.1em; font-weight: 600;
+    transition: background 0.3s;
+  }
+  .newsletter-btn:hover { background: var(--red-neon); }
+  .footer-bottom {
+    border-top: 1px solid var(--glass-border);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--silver-dim); font-size: 0.75rem; letter-spacing: 0.05em;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  /* DARK/LIGHT TOGGLE */
+  .theme-toggle {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 900;
+    width: 44px; height: 44px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.2rem;
+    transition: var(--transition);
+  }
+  .theme-toggle:hover { border-color: var(--red-neon); }
+
+  body.light-mode {
+    --black: #f0ede8;
+    --charcoal: #e5e0d8;
+    --dark-grey: #d8d2c8;
+    --mid-grey: #c0bab0;
+    --white: #1a1a1a;
+    --silver: #444;
+    --silver-dim: #666;
+    --glass: rgba(0,0,0,0.04);
+    --glass-border: rgba(0,0,0,0.1);
+  }
+
+  /* QUICK PREVIEW MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 2000;
+    display: none; align-items: center; justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: var(--dark-grey);
+    border: 1px solid var(--glass-border);
+    max-width: 700px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    max-height: 90vh; overflow: auto;
+  }
+  .modal-img {
+    background: var(--mid-grey);
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+  }
+  .modal-info { padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    background: transparent; border: none; color: var(--silver);
+    font-size: 1.5rem; cursor: pointer; z-index: 1;
+  }
+  .modal-name { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .modal-price { font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; }
+  .modal-desc { color: var(--silver-dim); font-size: 0.9rem; line-height: 1.7; margin-bottom: 2rem; }
+  .size-select { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .size-btn {
+    padding: 0.4rem 0.8rem;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--silver);
+    cursor: pointer; font-size: 0.8rem;
+    transition: var(--transition);
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .size-btn:hover, .size-btn.active { border-color: var(--red-neon); color: var(--white); }
+
+  /* PARTICLES */
+  #particles-canvas { position: absolute; inset: 0; z-index: 1; }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* 3D TILT */
+  .tilt-card { transform-style: preserve-3d; perspective: 1000px; }
+
+  /* GLOWING DIVIDER */
+  .glow-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--crimson-bright), transparent);
+    margin: 0;
+  }
+
+  /* Accessories carousel */
+  .carousel-wrap { position: relative; overflow: hidden; }
+  .carousel-track {
+    display: flex; gap: 1.5rem;
+    animation: carouselMove 20s linear infinite;
+    width: max-content;
+  }
+  .carousel-track:hover { animation-play-state: paused; }
+  @keyframes carouselMove { to { transform: translateX(-50%); } }
+
+  /* Mobile responsive */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.8rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero-content { padding: 0 2rem; }
+    .hero-title { font-size: 5rem; }
+    .hero-models { width: 100%; position: relative; height: 40vh; right: auto; }
+    #hero { flex-direction: column; }
+    #about { grid-template-columns: 1fr; padding: 4rem 2rem; gap: 3rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .ai-prompt-wrap { flex-direction: column; }
+    .modal-content { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .hero-title { font-size: 3.5rem; }
+    .footer-grid { grid-template-columns: 1fr; }
+    #stats { padding: 3rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-follower"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-logo">DARK</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">DARK</a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#classy">Classy</a></li>
+    <li><a href="#formal">Formal</a></li>
+    <li><a href="#simple">Simple</a></li>
+    <li><a href="#streetwear">Streetwear</a></li>
+    <li><a href="#accessories">Accessories</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-icons">
+    <div class="nav-icon" onclick="document.getElementById('searchBar').focus()">🔍</div>
+    <div class="nav-icon">♡</div>
+    <div class="nav-icon" style="position:relative">
+      🛒<span class="cart-badge">3</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding:0; min-height:100vh; display:flex; align-items:center; position:relative; overflow:hidden;">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">New Season 2026</div>
+    <h1 class="hero-title">DARK</h1>
+    <p class="hero-tagline">Wear the Power of Darkness.</p>
+    <div class="hero-ctas">
+      <a href="#collections" class="btn-primary">Shop Now</a>
+      <a href="#featured" class="btn-outline">Explore Collection</a>
+    </div>
+  </div>
+
+  <!-- Fashion Silhouettes -->
+  <div class="hero-models">
+    <!-- Male Model SVG -->
+    <div class="hero-model-fig">
+      <svg class="model-svg" viewBox="0 0 200 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse cx="100" cy="490" rx="60" ry="10" fill="rgba(0,0,0,0.5)"/>
+        <!-- Shoes -->
+        <rect x="65" y="460" width="32" height="25" rx="5" fill="#1a1a1a"/>
+        <rect x="103" y="460" width="32" height="25" rx="5" fill="#1a1a1a"/>
+        <rect x="60" y="450" width="35" height="15" rx="3" fill="#222"/>
+        <rect x="105" y="450" width="35" height="15" rx="3" fill="#222"/>
+        <!-- Trousers -->
+        <path d="M70 310 L65 460 L97 460 L100 380 L103 460 L135 460 L130 310 Z" fill="#0d0d0d"/>
+        <!-- Belt -->
+        <rect x="68" y="305" width="64" height="8" rx="2" fill="#333"/>
+        <rect x="96" y="303" width="8" height="12" rx="1" fill="#888"/>
+        <!-- Blazer -->
+        <path d="M55 180 L50 310 L150 310 L145 180 L125 165 L100 200 L75 165 Z" fill="#111"/>
+        <!-- Lapels -->
+        <path d="M100 200 L75 165 L80 210 Z" fill="#1a1a1a"/>
+        <path d="M100 200 L125 165 L120 210 Z" fill="#1a1a1a"/>
+        <!-- Shirt inside -->
+        <rect x="90" y="170" width="20" height="130" rx="2" fill="#1c1c1c"/>
+        <!-- Pocket square -->
+        <path d="M58 190 L72 190 L70 205 L60 205 Z" fill="#8b0000" opacity="0.8"/>
+        <!-- Arms -->
+        <path d="M55 180 L30 280 L45 285 L65 200 Z" fill="#111"/>
+        <path d="M145 180 L170 280 L155 285 L135 200 Z" fill="#111"/>
+        <!-- Hands -->
+        <ellipse cx="37" cy="287" rx="10" ry="8" fill="#2a1a0a"/>
+        <ellipse cx="163" cy="287" rx="10" ry="8" fill="#2a1a0a"/>
+        <!-- Watch on left wrist -->
+        <rect x="26" y="278" width="16" height="8" rx="2" fill="#888"/>
+        <!-- Neck -->
+        <rect x="90" y="130" width="20" height="40" rx="6" fill="#2a1a0a"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="110" rx="30" ry="38" fill="#2a1a0a"/>
+        <!-- Hair -->
+        <path d="M70 95 Q75 65 100 68 Q125 65 130 95 Q120 75 100 76 Q80 75 70 95Z" fill="#111"/>
+        <!-- Face features -->
+        <ellipse cx="88" cy="108" rx="5" ry="4" fill="#1a0d05"/>
+        <ellipse cx="112" cy="108" rx="5" ry="4" fill="#1a0d05"/>
+        <path d="M88 125 Q100 130 112 125" stroke="#1a0d05" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Collar -->
+        <path d="M80 160 L100 175 L120 160 L115 148 L100 158 L85 148 Z" fill="#1a1a1a"/>
+        <!-- Tie -->
+        <path d="M97 158 L103 158 L105 220 L100 228 L95 220 Z" fill="#8b0000"/>
+        <!-- Chain accent -->
+        <path d="M85 175 Q100 185 115 175" stroke="#888" stroke-width="0.8" fill="none" opacity="0.6"/>
+        <!-- Subtle red glow under feet -->
+        <ellipse cx="100" cy="488" rx="55" ry="8" fill="rgba(139,0,0,0.2)"/>
+      </svg>
+    </div>
+
+    <!-- Female Model SVG -->
+    <div class="hero-model-fig">
+      <svg class="model-svg" viewBox="0 0 200 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse cx="100" cy="510" rx="55" ry="9" fill="rgba(0,0,0,0.5)"/>
+        <!-- Heels -->
+        <path d="M72 480 L90 480 L90 510 L72 510 Z" fill="#1a1a1a"/>
+        <path d="M76 480 L86 480 L86 482 L76 482 Z" fill="#8b0000"/>
+        <path d="M108 480 L126 480 L126 510 L108 510 Z" fill="#1a1a1a"/>
+        <path d="M112 480 L122 480 L122 482 L112 482 Z" fill="#8b0000"/>
+        <rect x="68" y="470" width="28" height="12" rx="3" fill="#222"/>
+        <rect x="104" y="470" width="28" height="12" rx="3" fill="#222"/>
+        <!-- Dress / gown -->
+        <path d="M68 260 L55 480 L145 480 L132 260 Z" fill="#0d0d0d"/>
+        <!-- Dress slit detail -->
+        <path d="M130 360 L145 480 L135 480 L125 380 Z" fill="#111" opacity="0.7"/>
+        <!-- Waist cinch -->
+        <path d="M68 260 L75 240 L90 250 L100 245 L110 250 L125 240 L132 260 Z" fill="#111"/>
+        <!-- Corset top -->
+        <path d="M75 150 L68 260 L132 260 L125 150 C120 175 110 185 100 185 C90 185 80 175 75 150Z" fill="#0d0d0d"/>
+        <!-- Corset lacing -->
+        <path d="M95 160 L105 160 M93 175 L107 175 M94 190 L106 190 M95 205 L105 205" stroke="#444" stroke-width="0.8" fill="none"/>
+        <!-- Red accent trim -->
+        <path d="M75 148 Q100 152 125 148" stroke="#8b0000" stroke-width="2" fill="none"/>
+        <path d="M68 260 L132 260" stroke="#8b0000" stroke-width="1" opacity="0.5"/>
+        <!-- Arms -->
+        <path d="M75 160 L45 260 L58 268 L82 175 Z" fill="#0d0d0d"/>
+        <path d="M125 160 L155 260 L142 268 L118 175 Z" fill="#0d0d0d"/>
+        <!-- Gloves / skin hands -->
+        <ellipse cx="51" cy="270" rx="9" ry="7" fill="#2a1a0a"/>
+        <ellipse cx="149" cy="270" rx="9" ry="7" fill="#2a1a0a"/>
+        <!-- Purse / clutch on arm -->
+        <rect x="148" y="258" width="20" height="14" rx="3" fill="#1a1a1a" stroke="#888" stroke-width="0.5"/>
+        <!-- Chain strap -->
+        <path d="M155 258 L158 245" stroke="#888" stroke-width="0.8" fill="none"/>
+        <!-- Neck -->
+        <rect x="91" y="110" width="18" height="42" rx="6" fill="#2a1a0a"/>
+        <!-- Necklace -->
+        <path d="M82 140 Q100 150 118 140" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        <circle cx="100" cy="152" r="3" fill="#c9a84c"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="90" rx="28" ry="35" fill="#2a1a0a"/>
+        <!-- Long hair -->
+        <path d="M72 90 Q65 130 70 180 L78 180 Q75 140 80 100 Z" fill="#111"/>
+        <path d="M128 90 Q135 130 130 180 L122 180 Q125 140 120 100 Z" fill="#111"/>
+        <path d="M72 75 Q75 50 100 55 Q125 50 128 75 Q118 60 100 62 Q82 60 72 75Z" fill="#111"/>
+        <!-- Face -->
+        <ellipse cx="88" cy="88" rx="4" ry="4.5" fill="#1a0d05"/>
+        <ellipse cx="112" cy="88" rx="4" ry="4.5" fill="#1a0d05"/>
+        <!-- Lips -->
+        <path d="M92 108 Q100 114 108 108 Q105 118 100 120 Q95 118 92 108Z" fill="#8b0000"/>
+        <!-- Earring -->
+        <path d="M72 94 L68 110" stroke="#c9a84c" stroke-width="1" fill="none"/>
+        <circle cx="68" cy="112" r="3" fill="#c9a84c"/>
+        <!-- Dress ruffles / details -->
+        <path d="M68 340 Q100 350 132 340" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+        <path d="M62 400 Q100 412 138 400" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+        <!-- Glow -->
+        <ellipse cx="100" cy="508" rx="50" ry="8" fill="rgba(139,0,0,0.2)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-grid">
+    <div>
+      <div class="stat-num" data-target="50000">0+</div>
+      <div class="stat-label">Happy Customers</div>
+    </div>
+    <div>
+      <div class="stat-num" data-target="200">0+</div>
+      <div class="stat-label">Premium Products</div>
+    </div>
+    <div>
+      <div class="stat-num" data-target="40">0+</div>
+      <div class="stat-label">Countries Worldwide</div>
+    </div>
+    <div>
+      <div class="stat-num" data-target="98">0%</div>
+      <div class="stat-label">Satisfaction Rate</div>
+    </div>
+  </div>
+</div>
+
+<div class="glow-divider"></div>
+
+<!-- COLLECTIONS HUB -->
+<section id="collections">
+  <div class="reveal">
+    <div class="section-label">Our Universe</div>
+    <h2 class="section-title">Explore the Collections</h2>
+    <p class="section-subtitle">Curated with precision. Crafted for the bold. Each collection tells a distinct story of darkness and power.</p>
+  </div>
+  <div class="collections-grid">
+    <div class="collection-card reveal" onclick="scrollTo('#classy')">
+      <div class="card-img-wrap"><div class="card-img-inner" style="background:linear-gradient(135deg,#0d0d0d,#1a1a1a);">
+        <!-- Suit icon -->
+        <svg viewBox="0 0 200 300" fill="none"><path d="M60 80 L40 300 L160 300 L140 80 L120 65 L100 90 L80 65Z" fill="#1a1a1a"/><path d="M100 90 L80 65 L85 110Z" fill="#2a2a2a"/><path d="M100 90 L120 65 L115 110Z" fill="#2a2a2a"/><rect x="93" y="88" width="14" height="100" fill="#141414"/><path d="M96 92 L104 92 L106 150 L100 158 L94 150Z" fill="#8b0000" opacity="0.8"/><circle cx="130" cy="105" r="4" fill="#888"/><circle cx="130" cy="125" r="4" fill="#888"/><ellipse cx="100" cy="50" rx="25" ry="32" fill="#2a1a0a"/></svg>
+      </div></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <div class="card-tag">Premium</div>
+        <div class="card-name">Classy</div>
+        <div class="card-count">32 Styles →</div>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-1" onclick="scrollTo('#formal')">
+      <div class="card-img-wrap"><div class="card-img-inner" style="background:linear-gradient(135deg,#0a0a0a,#151515);">
+        <svg viewBox="0 0 200 300" fill="none"><rect x="70" y="60" width="60" height="100" rx="4" fill="#111"/><rect x="88" y="60" width="24" height="160" fill="#0d0d0d"/><path d="M88 60 L80 85 L100 80 L120 85 L112 60Z" fill="#1a1a1a"/><rect x="65" y="160" width="70" height="130" rx="2" fill="#0a0a0a"/><path d="M88 158 L88 290 M112 158 L112 290" stroke="#1a1a1a" stroke-width="0.5"/></svg>
+      </div></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <div class="card-tag">Corporate Edge</div>
+        <div class="card-name">Formal</div>
+        <div class="card-count">28 Styles →</div>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-2" onclick="scrollTo('#simple')">
+      <div class="card-img-wrap"><div class="card-img-inner" style="background:linear-gradient(135deg,#111,#1c1c1c);">
+        <svg viewBox="0 0 200 300" fill="none"><path d="M55 80 L40 130 L65 138 L68 300 L132 300 L135 138 L160 130 L145 80 L120 60 L80 60Z" fill="#1a1a1a"/><path d="M80 60 L68 80 L80 85 L100 75 L120 85 L132 80 L120 60Z" fill="#111"/></svg>
+      </div></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <div class="card-tag">Essential</div>
+        <div class="card-name">Simple</div>
+        <div class="card-count">45 Styles →</div>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-3" onclick="scrollTo('#streetwear')">
+      <div class="card-img-wrap"><div class="card-img-inner" style="background:linear-gradient(135deg,#0d0d0d,#1a0000);">
+        <svg viewBox="0 0 200 300" fill="none"><path d="M50 90 L30 150 L60 155 L62 300 L90 300 L92 210 L108 210 L110 300 L138 300 L140 155 L170 150 L150 90 L120 70 L80 70Z" fill="#111"/><rect x="80" y="250" width="12" height="50" fill="#0d0d0d"/><rect x="108" y="250" width="12" height="50" fill="#0d0d0d"/><path d="M80 70 L70 90 L85 100 L100 88 L115 100 L130 90 L120 70Z" fill="#1a1a1a"/><rect x="62" y="155" width="76" height="8" fill="#8b0000" opacity="0.4"/></svg>
+      </div></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <div class="card-tag">Urban Dark</div>
+        <div class="card-name">Streetwear</div>
+        <div class="card-count">38 Styles →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- CLASSY COLLECTION -->
+<section id="classy" style="background: var(--black);">
+  <div class="reveal">
+    <div class="section-label">Classy Collection</div>
+    <h2 class="section-title">Luxury Redefined</h2>
+    <p class="section-subtitle">Tailored to perfection. Suits, blazers, and elegant black outfits with gold and silver accents.</p>
+  </div>
+  <div class="products-grid" id="classy-products"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- FORMAL COLLECTION -->
+<section id="formal" style="background: var(--charcoal);">
+  <div class="reveal">
+    <div class="section-label">Formal Collection</div>
+    <h2 class="section-title">Power Dressing</h2>
+    <p class="section-subtitle">Command the boardroom. Minimal office wear with dark precision and clean geometry.</p>
+  </div>
+  <div class="products-grid" id="formal-products"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- FEATURED BANNER -->
+<section id="featured">
+  <div class="featured-year reveal">2026 DROP</div>
+  <h2 class="featured-title reveal">NEW DARK COLLECTION 2026</h2>
+  <p class="featured-sub reveal">Limited edition. Exclusive access. Wear what others dare not.</p>
+  <div class="countdown reveal">
+    <div class="count-block">
+      <div class="count-num" id="cd-days">00</div>
+      <div class="count-label">Days</div>
+    </div>
+    <div class="count-sep">:</div>
+    <div class="count-block">
+      <div class="count-num" id="cd-hours">00</div>
+      <div class="count-label">Hours</div>
+    </div>
+    <div class="count-sep">:</div>
+    <div class="count-block">
+      <div class="count-num" id="cd-mins">00</div>
+      <div class="count-label">Minutes</div>
+    </div>
+    <div class="count-sep">:</div>
+    <div class="count-block">
+      <div class="count-num" id="cd-secs">00</div>
+      <div class="count-label">Seconds</div>
+    </div>
+  </div>
+  <a href="#collections" class="btn-primary reveal" style="font-size:0.85rem; padding:1.2rem 3rem;">Claim Your Drop</a>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- SIMPLE COLLECTION -->
+<section id="simple" style="background: var(--black);">
+  <div class="reveal">
+    <div class="section-label">Simple Collection</div>
+    <h2 class="section-title">Minimal. Bold. Dark.</h2>
+    <p class="section-subtitle">Oversized tees, hoodies, and plain essentials — the art of saying more with less.</p>
+  </div>
+  <div class="products-grid" id="simple-products"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- STREETWEAR COLLECTION -->
+<section id="streetwear" style="background: var(--charcoal);">
+  <div class="reveal">
+    <div class="section-label">Streetwear Collection</div>
+    <h2 class="section-title">Urban Predator</h2>
+    <p class="section-subtitle">Dark urban fashion. Cargo pants, oversized fits, and sneakers for those who own the night.</p>
+  </div>
+  <div class="products-grid" id="street-products"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ACCESSORIES -->
+<section id="accessories" style="background: var(--black);">
+  <div class="reveal">
+    <div class="section-label">Accessories</div>
+    <h2 class="section-title">The Final Touch</h2>
+    <p class="section-subtitle">Watches, chains, rings, bags, sunglasses — complete your darkness.</p>
+  </div>
+  <div class="carousel-wrap reveal" style="margin-top:2rem; overflow:hidden;">
+    <div class="carousel-track" id="acc-carousel"></div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- TRENDING -->
+<section id="trending">
+  <div class="reveal">
+    <div class="section-label">Trending</div>
+    <h2 class="section-title">What's Hot Right Now</h2>
+  </div>
+  <div class="trending-scroll reveal" id="trending-products"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- AI OUTFIT RECOMMENDATIONS -->
+<section id="ai-rec">
+  <div class="reveal">
+    <div class="section-label">AI Stylist</div>
+    <h2 class="section-title">Your Personal Dark Stylist</h2>
+    <p class="section-subtitle">Tell us your vibe and occasion. Our AI curates the perfect dark outfit for you.</p>
+  </div>
+  <div class="ai-prompt-wrap reveal">
+    <input class="ai-input" id="searchBar" placeholder="e.g. I need a classy look for a night event..." />
+    <button class="btn-primary" onclick="getAiRec()">Style Me</button>
+  </div>
+  <div class="ai-result reveal" id="ai-result">
+    <div id="ai-result-content" style="color:var(--silver); line-height:1.8;"></div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- INSTAGRAM GALLERY -->
+<section id="gallery" style="background:var(--charcoal);">
+  <div class="reveal">
+    <div class="section-label">@WearDark</div>
+    <h2 class="section-title">Darkness in the Wild</h2>
+    <p class="section-subtitle">Tag us in your DARK outfits and get featured in our gallery.</p>
+  </div>
+  <div class="gallery-grid reveal" style="margin-top:2rem;">
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0d0d0d,#1a1a1a); font-size:4rem;">🖤</div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#1a0000,#0d0d0d);">🔴</div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#111,#1c1c1c);">⚡</div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0a0a1a,#111);">🌑</div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0d0d0d,#111);">👁️</div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="background:var(--black);">
+  <div class="reveal">
+    <div class="section-label">Reviews</div>
+    <h2 class="section-title">What They Say</h2>
+  </div>
+  <div class="testimonials-wrap" id="testimonials-grid"></div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-ring"></div>
+    <div class="about-ring"></div>
+    <div class="about-logo-center">DARK</div>
+  </div>
+  <div class="about-text reveal">
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">Born From Shadows</h2>
+    <p>DARK was born from a single belief — that true luxury lives not in the brightness of gold, but in the depth of black. We exist for those who find power in restraint, elegance in darkness, and identity in bold simplicity.</p>
+    <p>Every stitch is intentional. Every silhouette commands presence. We don't follow trends — we set the standard for urban luxury.</p>
+    <div class="about-pillars">
+      <div class="pillar">
+        <div class="pillar-icon">⚫</div>
+        <div class="pillar-title">Bold Identity</div>
+        <div class="pillar-desc">Unapologetically distinct in every collection</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">✦</div>
+        <div class="pillar-title">Modern Elegance</div>
+        <div class="pillar-desc">Where luxury meets contemporary edge</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🏙️</div>
+        <div class="pillar-title">Urban Luxury</div>
+        <div class="pillar-desc">For the streets and the boardroom alike</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">♾️</div>
+        <div class="pillar-title">Timeless Craft</div>
+        <div class="pillar-desc">Premium materials, flawless construction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-logo">DARK</div>
+      <p class="footer-brand-desc">Wear the power of darkness. Premium fashion for those who walk in shadows and own every room they enter.</p>
+      <div class="social-icons">
+        <a class="social-icon" href="#">𝕏</a>
+        <a class="social-icon" href="#">in</a>
+        <a class="social-icon" href="#">ig</a>
+        <a class="social-icon" href="#">yt</a>
+        <a class="social-icon" href="#">tk</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Collections</h4>
+      <ul>
+        <li><a href="#classy">Classy</a></li>
+        <li><a href="#formal">Formal</a></li>
+        <li><a href="#simple">Simple</a></li>
+        <li><a href="#streetwear">Streetwear</a></li>
+        <li><a href="#accessories">Accessories</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#about">About DARK</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press Kit</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Wholesale</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p style="color:var(--silver-dim);font-size:0.82rem;margin-bottom:0.5rem;line-height:1.6;">Get early access to drops and exclusive offers.</p>
+      <div class="newsletter-form">
+        <input class="newsletter-input" placeholder="your@email.com"/>
+        <button class="newsletter-btn">→</button>
+      </div>
+      <p style="color:var(--silver-dim);font-size:0.75rem;margin-top:1rem;">📧 hello@weardark.com</p>
+      <p style="color:var(--silver-dim);font-size:0.75rem;">📞 +1 (800) DARK-001</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 DARK Fashion House. All rights reserved.</span>
+    <div style="display:flex;gap:1.5rem;">
+      <a href="#" style="color:var(--silver-dim);text-decoration:none;font-size:0.75rem;">Privacy</a>
+      <a href="#" style="color:var(--silver-dim);text-decoration:none;font-size:0.75rem;">Terms</a>
+      <a href="#" style="color:var(--silver-dim);text-decoration:none;font-size:0.75rem;">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle" onclick="document.body.classList.toggle('light-mode')" title="Toggle theme">◑</div>
+
+<!-- QUICK PREVIEW MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content" style="position:relative;">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-info">
+      <div style="font-size:0.6rem;letter-spacing:0.3em;color:var(--red-neon);margin-bottom:0.5rem;" id="modal-tag"></div>
+      <div class="modal-name" id="modal-name"></div>
+      <div class="modal-price" id="modal-price"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.8rem;color:var(--silver-dim);">Select Size</div>
+      <div class="size-select" id="modal-sizes"></div>
+      <button class="btn-primary" style="width:100%;margin-top:1rem;cursor:pointer;" onclick="addToCart()">Add to Cart</button>
+      <button class="btn-outline" style="width:100%;margin-top:0.8rem;cursor:pointer;">Add to Wishlist ♡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========= CURSOR =========
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursor-follower');
+let mx = 0, my = 0, fx = 0, fy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+function animFollower() {
+  fx += (mx - fx) * 0.12; fy += (my - fy) * 0.12;
+  follower.style.left = fx + 'px'; follower.style.top = fy + 'px';
+  requestAnimationFrame(animFollower);
+}
+animFollower();
+document.querySelectorAll('a,button,.product-card,.collection-card,.gallery-item').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; follower.style.width = '52px'; follower.style.height = '52px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; follower.style.width = '36px'; follower.style.height = '36px'; });
+});
+
+// ========= NAVBAR =========
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ========= PARTICLES =========
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const particles = [];
+const PARTICLE_COUNT = 80;
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    size: Math.random() * 2 + 0.5,
+    opacity: Math.random() * 0.5 + 0.1,
+    color: Math.random() > 0.7 ? '#cc0000' : Math.random() > 0.5 ? '#7b00ff' : '#ffffff'
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.opacity;
+    ctx.fill();
+  });
+  // Draw connections
+  ctx.globalAlpha = 1;
+  particles.forEach((p, i) => {
+    particles.slice(i + 1).forEach(q => {
+      const dist = Math.hypot(p.x - q.x, p.y - q.y);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(139,0,0,${0.08 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.5; ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// Mouse influence on particles
+canvas.addEventListener('mousemove', e => {
+  particles.forEach(p => {
+    const dist = Math.hypot(p.x - e.clientX, p.y - e.clientY);
+    if (dist < 120) {
+      const angle = Math.atan2(p.y - e.clientY, p.x - e.clientX);
+      p.vx += Math.cos(angle) * 0.02;
+      p.vy += Math.sin(angle) * 0.02;
+    }
+  });
+});
+
+// ========= PRODUCT DATA =========
+const products = {
+  classy: [
+    { name: 'Phantom Blazer', price: '$389', oldPrice: '$520', stars: '★★★★★', badge: 'NEW', tag: 'CLASSY', desc: 'Single-breasted peak lapel blazer. Italian wool blend. Fully lined in charcoal silk.', emoji: '🧥' },
+    { name: 'Midnight Tuxedo', price: '$620', oldPrice: '', stars: '★★★★★', badge: '', tag: 'CLASSY', desc: 'Satin lapel tuxedo jacket with matching trousers. For those who command the night.', emoji: '🤵' },
+    { name: 'Eclipse Suit', price: '$549', oldPrice: '$699', stars: '★★★★☆', badge: 'SALE', tag: 'CLASSY', desc: 'Three-piece suit with crimson pocket square. Slim cut, breathable fabric.', emoji: '👔' },
+    { name: 'Sovereign Coat', price: '$445', oldPrice: '', stars: '★★★★★', badge: '', tag: 'CLASSY', desc: 'Overcoat in charcoal cashmere with structured shoulders and deep pockets.', emoji: '🧥' },
+  ],
+  formal: [
+    { name: 'Obsidian Shirt', price: '$149', oldPrice: '', stars: '★★★★☆', badge: '', tag: 'FORMAL', desc: 'Slim-fit dress shirt in liquid-black cotton. French cuffs. Spread collar.', emoji: '👕' },
+    { name: 'Dark Matter Trousers', price: '$249', oldPrice: '$310', stars: '★★★★★', badge: 'HOT', tag: 'FORMAL', desc: 'Flat-front dress trousers. High rise, tapered silhouette. Wool gabardine.', emoji: '👖' },
+    { name: 'Shadow Jacket', price: '$315', oldPrice: '', stars: '★★★★☆', badge: '', tag: 'FORMAL', desc: 'Single-breasted formal jacket. Structured shoulders, working buttonholes.', emoji: '🧥' },
+    { name: 'Raven Vest', price: '$189', oldPrice: '$240', stars: '★★★★★', badge: 'SALE', tag: 'FORMAL', desc: 'Matching waistcoat with six-button front and adjustable back strap.', emoji: '🦺' },
+  ],
+  simple: [
+    { name: 'Void Oversized Tee', price: '$79', oldPrice: '', stars: '★★★★★', badge: 'NEW', tag: 'SIMPLE', desc: 'Premium heavyweight cotton, washed black. Drop shoulder, boxy cut.', emoji: '👕' },
+    { name: 'Abyss Hoodie', price: '$129', oldPrice: '$165', stars: '★★★★★', badge: '', tag: 'SIMPLE', desc: 'Heavyweight fleece hoodie. Ribbed cuffs, kangaroo pocket. Midnight black.', emoji: '🧥' },
+    { name: 'Null Longsleeve', price: '$95', oldPrice: '', stars: '★★★★☆', badge: '', tag: 'SIMPLE', desc: 'Slim-fit long sleeve tee in matte black pima cotton. Subtle DARK embroidery.', emoji: '👕' },
+    { name: 'Zero Sweatpants', price: '$99', oldPrice: '', stars: '★★★★★', badge: 'HOT', tag: 'SIMPLE', desc: 'Tapered sweatpants with deep pockets and adjustable waistband. Ultra-soft.', emoji: '👖' },
+  ],
+  street: [
+    { name: 'Chaos Cargo', price: '$219', oldPrice: '$280', stars: '★★★★★', badge: 'SALE', tag: 'STREET', desc: 'Multi-pocket cargo pants with matte hardware. Relaxed fit for maximum attitude.', emoji: '👖' },
+    { name: 'Phantom Puffer', price: '$299', oldPrice: '', stars: '★★★★☆', badge: 'NEW', tag: 'STREET', desc: 'Oversized quilted jacket with hidden pockets. Graphite black shell.', emoji: '🧥' },
+    { name: 'Noir Tech Jacket', price: '$349', oldPrice: '', stars: '★★★★★', badge: '', tag: 'STREET', desc: 'Technical shell jacket with zip vents and reflective DARK logo panel.', emoji: '🫱' },
+    { name: 'Adrenaline Sneakers', price: '$265', oldPrice: '$320', stars: '★★★★☆', badge: 'HOT', tag: 'STREET', desc: 'Platform sole in matte black leather. Chunky aesthetic. Red accent sole.', emoji: '👟' },
+  ]
+};
+
+const accessories = [
+  { name: 'Void Watch', price: '$499', emoji: '⌚' },
+  { name: 'Phantom Chain', price: '$189', emoji: '⛓️' },
+  { name: 'Dark Ring Set', price: '$129', emoji: '💍' },
+  { name: 'Shadow Shades', price: '$179', emoji: '🕶️' },
+  { name: 'Eclipse Bag', price: '$345', emoji: '👜' },
+  { name: 'Stealth Belt', price: '$99', emoji: '🔑' },
+  { name: 'Noir Beret', price: '$79', emoji: '🎩' },
+  { name: 'Dark Scarf', price: '$89', emoji: '🧣' },
+];
+
+function createProductCard(p, tag) {
+  return `<div class="product-card tilt-card reveal" onclick="openModal('${p.name}','${p.price}','${p.tag||tag}','${p.desc}','${p.emoji}')">
+    <div class="product-img">
+      ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+      <div class="product-actions">
+        <div class="action-btn" title="Wishlist">♡</div>
+        <div class="action-btn" title="Quick View" onclick="event.stopPropagation();openModal('${p.name}','${p.price}','${p.tag||tag}','${p.desc}','${p.emoji}')">👁</div>
+      </div>
+      <span style="font-size:4rem;">${p.emoji}</span>
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-stars">${p.stars}</div>
+      <div class="product-price-row">
+        <div>
+          <span class="product-price">${p.price}</span>
+          ${p.oldPrice ? `<span class="product-price-old">${p.oldPrice}</span>` : ''}
+        </div>
+      </div>
+      <button class="add-cart-btn" onclick="event.stopPropagation();cartAdd()">+ Add to Cart</button>
+    </div>
+  </div>`;
+}
+
+document.getElementById('classy-products').innerHTML = products.classy.map(p => createProductCard(p, 'CLASSY')).join('');
+document.getElementById('formal-products').innerHTML = products.formal.map(p => createProductCard(p, 'FORMAL')).join('');
+document.getElementById('simple-products').innerHTML = products.simple.map(p => createProductCard(p, 'SIMPLE')).join('');
+document.getElementById('street-products').innerHTML = products.street.map(p => createProductCard(p, 'STREET')).join('');
+
+// Accessories carousel (duplicated for infinite scroll)
+const accHtml = accessories.map(a => `
+  <div class="trending-item" style="min-width:180px;" onclick="openModal('${a.name}','${a.price}','ACCESSORIES','Premium DARK accessory. Handcrafted with precision.','${a.emoji}')">
+    <div class="trending-img"><span>${a.emoji}</span></div>
+    <div class="trending-info">
+      <div class="product-name" style="font-size:1rem;">${a.name}</div>
+      <div class="product-price" style="font-size:0.95rem;margin-top:0.3rem;">${a.price}</div>
+    </div>
+  </div>`).join('');
+const track = document.getElementById('acc-carousel');
+track.innerHTML = accHtml + accHtml; // duplicate for infinite loop
+
+// Trending
+const trending = [...products.classy.slice(0,2), ...products.street.slice(0,2), ...products.simple.slice(0,2)];
+document.getElementById('trending-products').innerHTML = trending.map(p => `
+  <div class="trending-item" onclick="openModal('${p.name}','${p.price}','${p.tag}','${p.desc}','${p.emoji}')">
+    <div class="trending-img"><span style="font-size:3rem;">${p.emoji}</span></div>
+    <div class="trending-info">
+      <div class="product-name" style="font-size:1rem;">${p.name}</div>
+      <div class="product-stars" style="font-size:0.7rem;">${p.stars}</div>
+      <div class="product-price" style="font-size:0.95rem;">${p.price}</div>
+    </div>
+  </div>`).join('');
+
+// Testimonials
+const testimonials = [
+  { name: 'Alex Mercer', loc: 'New York, USA', stars: '★★★★★', text: 'DARK is not just a brand — it\'s a statement. The Phantom Blazer I ordered fits like it was made for me. Received compliments at every event. Pure luxury.' },
+  { name: 'Rania K.', loc: 'Dubai, UAE', stars: '★★★★★', text: 'The quality is extraordinary. I\'ve worn many premium brands but DARK\'s craftsmanship is on another level. The Midnight Tuxedo is perfection.' },
+  { name: 'Chen Wei', loc: 'Tokyo, Japan', stars: '★★★★☆', text: 'Minimal, powerful, and incredibly stylish. The Void Hoodie has become my daily armour. Shipping was fast, packaging was cinematic. Loved every second.' },
+  { name: 'Isabelle T.', loc: 'Paris, France', stars: '★★★★★', text: 'Finally a brand that understands dark elegance. The Abyss Hoodie is pure art. Wearing DARK feels like wearing confidence itself.' },
+  { name: 'Jordan M.', loc: 'London, UK', stars: '★★★★★', text: 'The Chaos Cargo pants are unreal. The fit, the fabric, the details — everything is flawless. DARK is the future of fashion.' },
+  { name: 'Priya S.', loc: 'Mumbai, India', stars: '★★★★★', text: 'Ordered the Eclipse Suit for my brother\'s wedding and he looked like royalty. Quality rivals any European luxury house. Will definitely order again.' },
+];
+document.getElementById('testimonials-grid').innerHTML = testimonials.map(t => `
+  <div class="testimonial-card reveal">
+    <div class="t-stars">${t.stars}</div>
+    <p class="t-text">"${t.text}"</p>
+    <div class="t-author">
+      <div class="t-avatar">${t.name[0]}</div>
+      <div><div class="t-name">${t.name}</div><div class="t-loc">${t.loc}</div></div>
+    </div>
+  </div>`).join('');
+
+// ========= MODAL =========
+let selectedSize = 'M';
+function openModal(name, price, tag, desc, emoji) {
+  document.getElementById('modal-name').textContent = name;
+  document.getElementById('modal-price').textContent = price;
+  document.getElementById('modal-tag').textContent = tag;
+  document.getElementById('modal-desc').textContent = desc;
+  document.getElementById('modal-img').innerHTML = `<span style="font-size:6rem;">${emoji}</span>`;
+  const sizes = ['XS','S','M','L','XL','XXL'];
+  document.getElementById('modal-sizes').innerHTML = sizes.map(s =>
+    `<button class="size-btn${s==='M'?' active':''}" onclick="selectSize(this,'${s}')">${s}</button>`).join('');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); document.body.style.overflow = ''; }
+function selectSize(btn, size) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); selectedSize = size;
+}
+function addToCart() {
+  const badge = document.querySelector('.cart-badge');
+  badge.textContent = parseInt(badge.textContent) + 1;
+  closeModal();
+  showToast('Added to cart!');
+}
+function cartAdd() {
+  const badge = document.querySelector('.cart-badge');
+  badge.textContent = parseInt(badge.textContent) + 1;
+  showToast('Added to cart!');
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, { position:'fixed', bottom:'5rem', right:'2rem', background:'#cc0000', color:'#fff',
+    padding:'0.8rem 1.5rem', fontFamily:'Rajdhani,sans-serif', fontSize:'0.85rem',
+    letterSpacing:'0.1em', zIndex:'9999', transition:'all 0.3s', opacity:'0', transform:'translateY(10px)' });
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateY(0)'; });
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+// ========= COUNTDOWN =========
+function updateCountdown() {
+  const drop = new Date('2026-09-15T00:00:00');
+  const now = new Date();
+  const diff = drop - now;
+  if (diff <= 0) return;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ========= STATS COUNTER =========
+function animateStats() {
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    if (!target) return;
+    const suffix = el.textContent.includes('%') ? '%' : '+';
+    let current = 0;
+    const step = target / 60;
+    const interval = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current).toLocaleString() + suffix;
+      if (current >= target) clearInterval(interval);
+    }, 20);
+  });
+}
+const statsObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) { animateStats(); statsObs.disconnect(); }
+}, { threshold: 0.4 });
+statsObs.observe(document.getElementById('stats'));
+
+// ========= SCROLL REVEAL =========
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ========= 3D TILT =========
+document.querySelectorAll('.tilt-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+// ========= AI RECOMMENDATIONS =========
+async function getAiRec() {
+  const query = document.getElementById('searchBar').value.trim();
+  if (!query) { showToast('Tell us your style needs!'); return; }
+  const resultEl = document.getElementById('ai-result');
+  const contentEl = document.getElementById('ai-result-content');
+  resultEl.style.display = 'block';
+  contentEl.innerHTML = '<span style="color:var(--red-neon);">Consulting your personal dark stylist...</span>';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the AI stylist for DARK, a premium luxury dark-themed clothing brand. 
+        The brand carries: Classy (suits, blazers, tuxedos), Formal (shirts, trousers, jackets), 
+        Simple (oversized tees, hoodies, sweats), Streetwear (cargos, puffers, sneakers), 
+        and Accessories (watches, chains, rings, shades, bags). 
+        Give stylish, confident outfit recommendations using only DARK's collections. 
+        Be bold, fashion-forward, and concise. Format as a curated outfit recommendation with 3-4 specific pieces.`,
+        messages: [{ role: 'user', content: query }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'Our stylist is temporarily unavailable. Please browse our collections above.';
+    contentEl.innerHTML = `
+      <div style="color:var(--red-neon);font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:1rem;">🖤 DARK AI Stylist Recommends</div>
+      <div style="color:var(--silver);line-height:1.8;">${text.replace(/\n/g,'<br>')}</div>
+    `;
+  } catch(e) {
+    contentEl.innerHTML = `<span style="color:var(--silver);">Curated recommendation: For your look, try our <strong style="color:white;">Phantom Blazer</strong> paired with <strong style="color:white;">Dark Matter Trousers</strong> and <strong style="color:white;">Void Watch</strong>. Add <strong style="color:white;">Obsidian Shirt</strong> underneath. Complete with <strong style="color:white;">Shadow Shades</strong>.</span>`;
+  }
+}
+document.getElementById('searchBar').addEventListener('keydown', e => { if (e.key === 'Enter') getAiRec(); });
+
+// Scroll smooth for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// scrollTo helper
+function scrollTo(sel) {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
